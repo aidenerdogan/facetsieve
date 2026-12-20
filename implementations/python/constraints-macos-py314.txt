@@ -1,17 +1,17 @@
 # Tested runtime versions for CPython 3.14 on macOS arm64.
 # Regenerate in that environment with uv pip compile pyproject.toml --no-header --no-annotate.
-aiofile==3.12.3
+aiofile==3.14.0
 annotated-types==0.8.0
 anyio==4.16.0
 attrs==26.1.0
 beartype==0.23.1
 cachetools==8.0.5
-caio==0.12.10
+caio==1.0.0
 certifi==2026.11.20
 cffi==2.1.1
 click==8.5.1
 cryptography==51.0.1
-cyclopts==5.7.5
+cyclopts==5.8.0
 dnspython==2.9.2
 docstring-parser==0.18.0
 email-validator==2.4.0
@@ -28,12 +28,12 @@ jsonref==1.1.0
 jsonschema==4.26.0
 jsonschema-path==0.5.0
 jsonschema-specifications==2025.9.1
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 mcp==2.3.0
 mcp-types==2.3.0
 mdurl==0.1.2
 openapi-pydantic==0.6.0
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
 packaging==26.4
 pathable==0.6.0
 platformdirs==4.14.10
@@ -52,7 +52,7 @@ referencing==0.37.0
 rich==15.0.0
 rich-rst==2.2.0
 rpds-py==2026.9.1
-sse-starlette==3.7.2
+sse-starlette==4.0.1
 starlette==1.10.0
 truststore==0.10.5
 typing-extensions==4.16.0

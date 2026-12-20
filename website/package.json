@@ -4,7 +4,7 @@
     "build": "node build.mjs && node verify.mjs"
   },
   "dependencies": {
-    "marked": "18.4.1",
+    "marked": "18.4.2",
     "parse5": "8.1.1"
   }
 }
