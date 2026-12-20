@@ -17,3 +17,5 @@ go run interop/main.go \
 The host checks 69 replies per server per protocol version, including discovery, incomplete handshakes, protocol errors, invalid arguments, admission exhaustion and listing after exhaustion. It rejects duplicate JSON keys, unexpected result members, sentinel values, extra frames and stderr output. A separate Node preview checks two pages of decimal text. MCP tool inputs are intentionally invalid to keep all upstreams offline. Success responses over MCP are covered separately by controlled SDK tests and the opt-in live runner.
 
 The two SDKs differ in their server name, early protocol error codes and legacy completion metadata. The harness checks each explicitly. A rejected or timed-out check exits nonzero and reports the failing stage without printing a response body.
+
+The Python legacy handshake has two accepted forms. FastMCP 4.2.9 advertises tools alone. With FastMCP 4.2.10 and MCP 2.4.0 the same server also advertises an empty `io.modelcontextprotocol/ui` extension. The host compares the entire result against these two forms. It rejects additional capabilities, nonempty UI settings and the same extension on the Node server.
