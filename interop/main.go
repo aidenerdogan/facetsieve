@@ -37,7 +37,25 @@ type implementation struct {
 type step struct {
 	method string
 	params object
-	want   any // nil for notifications, int for protocol errors, object for exact results
+	want   any // nil for notifications, int for protocol errors, exact result otherwise
+}
+
+// FastMCP 4.2.10 advertises an empty UI extension even on a tools-only
+// server. Accept both complete legacy replies without ignoring any fields.
+type pythonInitialize struct{ base, withUI object }
+
+func initializeResult(impl implementation, identity object) any {
+	result := func(caps object) object {
+		return object{"protocolVersion": legacy, "serverInfo": identity, "capabilities": caps}
+	}
+	tools := object{"listChanged": true}
+	base := result(object{"tools": tools})
+	if impl.node {
+		return base
+	}
+	return pythonInitialize{base, result(object{
+		"tools": tools, "extensions": object{"io.modelcontextprotocol/ui": object{}},
+	})}
 }
 
 var descriptor = object{
@@ -81,10 +99,7 @@ func script(impl implementation, revision, version string) []step {
 			step{"initialize", object{
 				"protocolVersion": legacy, "capabilities": object{},
 				"clientInfo": object{"name": "facetsieve-go-check", "version": "1"},
-			}, object{
-				"protocolVersion": legacy, "serverInfo": identity,
-				"capabilities": object{"tools": object{"listChanged": true}},
-			}},
+			}, initializeResult(impl, identity)},
 			step{"tools/list", object{}, -32600},
 			step{"tools/call", object{"name": "orders", "arguments": object{}}, -32600},
 			step{"notifications/initialized", nil, nil},
@@ -223,6 +238,9 @@ func matches(frame []byte, id int, want any) bool {
 			}
 		}
 		return true
+	}
+	if init, ok := want.(pythonInitialize); ok {
+		return reflect.DeepEqual(reply["result"], init.base) || reflect.DeepEqual(reply["result"], init.withUI)
 	}
 	return reflect.DeepEqual(reply["result"], want)
 }

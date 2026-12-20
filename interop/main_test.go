@@ -1,6 +1,37 @@
 package main
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
+
+func TestLegacyInitializeProfiles(t *testing.T) {
+	for _, impl := range []implementation{{name: "FacetSieve"}, {name: "facetsieve", node: true}} {
+		var want any
+		for _, s := range script(impl, legacy, "1") {
+			if s.method == "initialize" {
+				want = s.want
+			}
+		}
+		for _, tc := range []struct {
+			extra string
+			pass  bool
+		}{
+			{"", true},
+			{`,"extensions":{"io.modelcontextprotocol/ui":{}}`, !impl.node},
+			{`,"extensions":{"io.modelcontextprotocol/ui":{"extra":true}}`, false},
+			{`,"extensions":{"io.modelcontextprotocol/ui":null}`, false},
+			{`,"extensions":{"io.modelcontextprotocol/ui":{},"other":{}}`, false},
+			{`,"extensions":{"io.modelcontextprotocol/ui":{}},"resources":{}`, false},
+			{`,"extensions":{},"extensions":{"io.modelcontextprotocol/ui":{}}`, false},
+		} {
+			frame := fmt.Sprintf(`{"jsonrpc":"2.0","id":2,"result":{"protocolVersion":"2025-11-25","serverInfo":{"name":%q,"version":"1"},"capabilities":{"tools":{"listChanged":true}%s}}}`, impl.name, tc.extra)
+			if matches([]byte(frame), 2, want) != tc.pass {
+				t.Errorf("%s legacy initialization with %q: expected match=%t", impl.name, tc.extra, tc.pass)
+			}
+		}
+	}
+}
 
 func TestStrictReply(t *testing.T) {
 	want := object{"ok": true}
