@@ -12,57 +12,27 @@ on:
 permissions:
   contents: read
 jobs:
-  changes:
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      docs: ${{ steps.paths.outputs.docs }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: github.ref_type == 'branch'
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - id: paths
-        if: github.ref_type == 'branch'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          if [[ "$BASE" == 0000000000000000000000000000000000000000 ]]; then
-            BASE=$(git merge-base "origin/$DEFAULT_BRANCH" "$HEAD_SHA")
-          elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            BASE=$(git merge-base "$BASE" "$HEAD_SHA")
-          fi
-          git diff --no-renames --name-only -z "$BASE" "$HEAD_SHA" > "$RUNNER_TEMP/paths"
-          python3 - "$RUNNER_TEMP/paths" >> "$GITHUB_OUTPUT" <<'PYTHON'
-          import pathlib, re, sys
-          paths = pathlib.Path(sys.argv[1]).read_bytes().split(b'\0')[:-1]
-          docs = all(re.fullmatch(rb'(?:docs/|acceptance/)?[^/]+[.]md|acceptance/evidence[.]json', path) for path in paths)
-          print('docs=true' if paths and docs else 'docs=false')
-          PYTHON
-
-  # Static names let GitHub report each required check even when its job is skipped.
   verify:
-    name: verify (24, ubuntu-22.04)
-    needs: changes
-    if: &run_tests >-
-      always() && !cancelled() && github.event_name != 'workflow_dispatch' &&
-      (needs.changes.result != 'success' || needs.changes.outputs.docs != 'true')
-    runs-on: ubuntu-22.04
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
-    env:
-      NODE_MAJOR: '24'
-    steps: &node_steps
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+        os: [ubuntu-22.04]
+        include:
+          - node: 24
+            os: macos-latest
+          - node: 24
+            os: windows-latest
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_MAJOR }}
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -70,9 +40,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run test:coverage
-        if: runner.os == 'Linux' && env.NODE_MAJOR == '24'
+        if: runner.os == 'Linux' && matrix.node == 24
       - run: npm test
-        if: runner.os != 'Windows' && !(runner.os == 'Linux' && env.NODE_MAJOR == '24')
+        if: runner.os != 'Windows' && !(runner.os == 'Linux' && matrix.node == 24)
       - name: Windows policy, CLI and SDK checks
         if: runner.os == 'Windows'
         run: |
@@ -99,16 +69,16 @@ jobs:
           node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facetsieve"
 
       - name: Check container preview
-        if: runner.os == 'Linux' && env.NODE_MAJOR == '24'
+        if: runner.os == 'Linux' && matrix.node == 24
         run: |
           docker build -t facetsieve-local .
           docker run --rm --network none --read-only facetsieve-local validate examples/github.json
           docker run --rm --network none --read-only facetsieve-local preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
       - name: Check production dependency inventory
-        if: runner.os == 'Linux' && env.NODE_MAJOR == '24'
+        if: runner.os == 'Linux' && matrix.node == 24
         run: npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs > "$RUNNER_TEMP/node.cdx.json"
       - name: Check compatibility with the minimum supported Node major
-        if: runner.os == 'Linux' && env.NODE_MAJOR == '24'
+        if: runner.os == 'Linux' && matrix.node == 24
         run: |
           npm install --prefix "$RUNNER_TEMP/node24" --ignore-scripts --no-audit --no-fund @types/node@24
           npm run typecheck -- --typeRoots "$RUNNER_TEMP/node24/node_modules/@types"
@@ -126,40 +96,9 @@ jobs:
           python -m pip check
           python -I -B -m unittest discover -s implementations/python/tests
 
-  node26:
-    name: verify (26, ubuntu-22.04)
-    needs: changes
-    if: *run_tests
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    env:
-      NODE_MAJOR: '26'
-    steps: *node_steps
-
-  macos:
-    name: verify (24, macos-latest)
-    needs: changes
-    if: *run_tests
-    runs-on: macos-latest
-    timeout-minutes: 10
-    env:
-      NODE_MAJOR: '24'
-    steps: *node_steps
-
-  windows:
-    name: verify (24, windows-latest)
-    needs: changes
-    if: *run_tests
-    runs-on: windows-latest
-    timeout-minutes: 10
-    env:
-      NODE_MAJOR: '24'
-    steps: *node_steps
-
   sdk:
     name: Newest compatible MCP SDKs
-    needs: changes
-    if: *run_tests
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -177,20 +116,19 @@ jobs:
       - run: npm test
 
   python:
-    needs: changes
-    if: *run_tests
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-22.04
     timeout-minutes: 10
-    name: python (3.11)
-    env:
-      PYTHON_VERSION: '3.11'
-    steps: &python_steps
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ matrix.python }}
       - name: Build and install the Python distribution
         run: |
           python -m pip wheel --no-deps implementations/python -w "$RUNNER_TEMP/wheels"
@@ -199,19 +137,8 @@ jobs:
       - name: Test installed FastMCP integration
         run: python -m unittest discover -s implementations/python/tests -v
 
-  python314:
-    name: python (3.14)
-    needs: changes
-    if: *run_tests
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    env:
-      PYTHON_VERSION: '3.14'
-    steps: *python_steps
-
   interoperability:
-    needs: changes
-    if: *run_tests
+    if: github.event_name != 'workflow_dispatch'
     name: Installed packages and independent Go host
     runs-on: ubuntu-22.04
     timeout-minutes: 12
@@ -271,7 +198,7 @@ jobs:
 
   provenance:
     if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
-    needs: [verify, node26, macos, windows, python, python314, interoperability, sdk, release-source]
+    needs: [verify, python, interoperability, sdk, release-source]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
