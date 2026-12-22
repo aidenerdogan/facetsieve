@@ -1,5 +1,7 @@
 # v0.1 acceptance audit — 2026-11-21 (Europe/Berlin)
 
+The local copy of `evidence.json` replaces the two historical server names in MCP metadata with a placeholder. All other fields are unchanged. For exact comparisons, use the [original capture from v1.5.0](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/acceptance/evidence.json).
+
 The canonical contract is [SPEC-v0.1.md](../SPEC-v0.1.md); [EVALUATION-v0.1.md](../EVALUATION-v0.1.md) interprets these results. This audit records evidence, not additional normative requirements.
 The one-shot live run passed for GitHub `github/docs#45334` (167 content bytes)
 and GitLab project `278964` (291 content bytes). See `evidence.json` and the two

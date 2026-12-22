@@ -28,17 +28,17 @@
 
 FacetMCP is now **FacetSieve**. If you installed an earlier GitHub archive, update host configurations, imports and dashboards.
 
-| Surface | Through 1.4.0 | 1.4.1 |
-| --- | --- | --- |
-| GitHub | `aidenerdogan/facet-mcp` | `aidenerdogan/facetsieve` |
-| npm package | `@aidenerdogan/facet-mcp` | `@aidenerdogan/facetsieve` |
-| Node command and MCP name | `facet-mcp` | `facetsieve` |
-| Python distribution and import | `facetmcp` | `facetsieve` |
-| Python core module | `facetmcp_core` | `facetsieve_core` |
-| Python command | `facet-mcp-python` | `facetsieve-python` |
-| Prometheus prefix | `facet_mcp_` | `facetsieve_` |
+| Surface | Use from 1.4.1 onward |
+| --- | --- |
+| GitHub | `aidenerdogan/facetsieve` |
+| npm package | `@aidenerdogan/facetsieve` |
+| Node command and MCP name | `facetsieve` |
+| Python distribution and import | `facetsieve` |
+| Python core module | `facetsieve_core` |
+| Python command | `facetsieve-python` |
+| Prometheus prefix | `facetsieve_` |
 
-The PyPI project named `facet-mcp` belongs to a different project. Install `facetsieve` for this implementation. Existing manifests, `facetVersion`, policy digests and Node API function names are unchanged. The live test scripts now use `FACETSIEVE_LIVE_ACCEPT` and `FACETSIEVE_PYTHON_BIN`.
+On PyPI, install `facetsieve`. The former CLI name belongs to an unrelated project there. Existing manifests, `facetVersion`, policy digests and Node API function names are unchanged. The live test scripts now use `FACETSIEVE_LIVE_ACCEPT` and `FACETSIEVE_PYTHON_BIN`.
 
 Earlier releases and their provenance retain the original repository identity. Use the corresponding tagged source for historical checks.
 
