@@ -168,8 +168,7 @@ credentials with a deterministic injected transport; it performs no live HTTP.
 
 ## Production bootstrap
 
-`facet-mcp <manifest-path>` runs `dist/main.js` through the npm bin entry; an MCP
-host may equivalently run Node with that built file and one manifest path.
+`node dist/main.js <manifest-path>` starts the server. An MCP host can also use the npm bin entry with the same manifest path.
 `src/main.ts` accepts exactly one positional path and no flags, reads one UTF-8
 manifest, passes its text and `process.env` explicitly to `loadManifest`, then
 starts exclusively through `serveFacetStdio`. One process exposes exactly one tool.

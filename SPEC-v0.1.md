@@ -302,7 +302,7 @@ The placeholder above denotes a JSON string containing the actual compact view t
 
 Error text MUST be exactly `{"error":"CODE"}` with no additional keys or whitespace. Results MUST contain exactly one text block and MUST NOT add `structuredContent`, resources, content-block metadata, extra content blocks or response-derived metadata.
 
-MCP-owned static `_meta["io.modelcontextprotocol/serverInfo"]` MAY accompany the result, containing the server's protocol identity, not upstream or credential data. No other additional FacetMCP result fields are permitted. The reference identity is `{"name":"facet-mcp","version":"0.1.0"}`; independent implementations need not impersonate it. Protocol transport wrappers are not result fields. MCP clients may present a decoded result without wire `resultType`; conformance checks MUST distinguish decoded API presentation from the wire requirement.
+MCP-owned static `_meta["io.modelcontextprotocol/serverInfo"]` MAY accompany the result, containing the server's protocol identity, not upstream or credential data. No other additional FacetMCP result fields are permitted. The [original capture](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/acceptance/evidence.json#L53-L56) records the reference server name and version. Independent implementations may use their own identity. Protocol transport wrappers are not result fields. MCP clients may present a decoded result without wire `resultType`; conformance checks MUST distinguish decoded API presentation from the wire requirement.
 
 ## 9. MCP boundary
 
@@ -337,7 +337,7 @@ The raw response enters process memory. This profile imposes no response-downloa
 
 ## 11. Reference implementation notes (informative)
 
-The frozen implementation uses strict TypeScript, Node native fetch and official MCP server/client SDK 2.4.0. The production command is `facet-mcp <manifest-path>`: one UTF-8 file, one tool, explicit `process.env` passed to the core. Invalid arguments, file reads, manifests or credentials produce only `STARTUP_ERROR\n` on stderr, empty stdout and a nonzero exit. `loadManifest` itself throws `Error('INVALID_MANIFEST')`. The SDK owns EOF shutdown.
+The frozen implementation uses strict TypeScript, Node native fetch and official MCP server/client SDK 2.4.0. The production command is `node dist/main.js <manifest-path>`: one UTF-8 file, one tool, explicit `process.env` passed to the core. Invalid arguments, file reads, manifests or credentials produce only `STARTUP_ERROR\n` on stderr, empty stdout and a nonzero exit. `loadManifest` itself throws `Error('INVALID_MANIFEST')`. The SDK owns EOF shutdown.
 
 The core exposes fresh descriptors and request definitions; the MCP adapter uses public SDK APIs to preserve argument keys while leaving semantic validation to the core. The SDK adds static server identity metadata and strips `resultType` from the client's decoded result. Those are reference choices, not a requirement to use that SDK. The fixed reserved tool-name list preserves the frozen portable behavior originally motivated by its registry. There is no dotenv loading, directory discovery, stdin manifest loading, flag framework or live reload.
 
